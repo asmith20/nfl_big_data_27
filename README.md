@@ -27,6 +27,8 @@ Run from `src/backend/`:
 |---|---|
 | `just` | List available recipes |
 | `just dev` | Run the API with auto-reload at http://127.0.0.1:8000 (interactive docs at `/docs`) |
+| `just lint` | Check linting and formatting with Ruff, without changing files |
+| `just format` | Auto-fix lint issues and format the code with Ruff |
 | `just migrate` | Apply migrations up to latest (or `just migrate <revision>`) |
 | `just migration "message"` | Autogenerate a new migration from model changes |
 | `just downgrade` | Roll back one migration (or `just downgrade <revision>`) |

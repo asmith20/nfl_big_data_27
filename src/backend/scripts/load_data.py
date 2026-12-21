@@ -98,7 +98,8 @@ def load(data_dir: Path) -> None:
                 for path in files:
                     t0 = time.perf_counter()
                     rows = copy_file(cur, path, table)
-                    print(f"  {path.name} -> {table.name}: {rows:,} rows in {time.perf_counter() - t0:.1f}s")
+                    elapsed = time.perf_counter() - t0
+                    print(f"  {path.name} -> {table.name}: {rows:,} rows in {elapsed:.1f}s")
                 blank_strings_to_null(cur, table)
 
         print("Committing")

@@ -1,7 +1,12 @@
+from typing import TYPE_CHECKING
+
 from sqlalchemy import ForeignKey, Integer, SmallInteger, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.database import Base
+
+if TYPE_CHECKING:
+    from src.players.models import Player
 
 
 class Game(Base):
@@ -17,7 +22,7 @@ class Game(Base):
     home_team_abbr: Mapped[str] = mapped_column(String(3))
     visitor_team_abbr: Mapped[str] = mapped_column(String(3))
 
-    player_plays: Mapped[list["PlayerPlay"]] = relationship(back_populates="game")
+    player_plays: Mapped[list[PlayerPlay]] = relationship(back_populates="game")
 
 
 class PlayerPlay(Base):
@@ -107,5 +112,5 @@ class PlayerPlay(Base):
     coverage_assignment: Mapped[str | None] = mapped_column(String(32))
     coverage_assignment_at_snap: Mapped[str | None] = mapped_column(String(32))
 
-    game: Mapped["Game"] = relationship(back_populates="player_plays")
-    player: Mapped["Player"] = relationship()
+    game: Mapped[Game] = relationship(back_populates="player_plays")
+    player: Mapped[Player] = relationship()

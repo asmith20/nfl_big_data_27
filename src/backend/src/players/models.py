@@ -1,9 +1,13 @@
 from datetime import date
+from typing import TYPE_CHECKING
 
 from sqlalchemy import ForeignKey, SmallInteger, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.database import Base
+
+if TYPE_CHECKING:
+    from src.combine.models import CombineResult
 
 
 class Player(Base):
@@ -23,8 +27,8 @@ class Player(Base):
     draft_pick_within_round: Mapped[int | None] = mapped_column(SmallInteger)
     draft_overall_pick: Mapped[int | None] = mapped_column(SmallInteger)
 
-    career_successes: Mapped["PlayerCareerSuccesses | None"] = relationship(back_populates="player")
-    combine_result: Mapped["CombineResult | None"] = relationship(back_populates="player")
+    career_successes: Mapped[PlayerCareerSuccesses | None] = relationship(back_populates="player")
+    combine_result: Mapped[CombineResult | None] = relationship(back_populates="player")
 
 
 class PlayerCareerSuccesses(Base):
@@ -44,4 +48,4 @@ class PlayerCareerSuccesses(Base):
     ap_all_pro_2nd_team: Mapped[int] = mapped_column(SmallInteger)
     pro_bowl_original_ballot: Mapped[int] = mapped_column(SmallInteger)
 
-    player: Mapped["Player"] = relationship(back_populates="career_successes")
+    player: Mapped[Player] = relationship(back_populates="career_successes")

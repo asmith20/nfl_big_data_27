@@ -1,9 +1,13 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import REAL, ForeignKey, Index, SmallInteger, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.database import Base
+
+if TYPE_CHECKING:
+    from src.players.models import Player
 
 
 class CombineResult(Base):
@@ -36,7 +40,7 @@ class CombineResult(Base):
     ngs_college_production_score: Mapped[int | None] = mapped_column(SmallInteger)
     ngs_final_score: Mapped[int | None] = mapped_column(SmallInteger)
 
-    player: Mapped["Player"] = relationship(back_populates="combine_result")
+    player: Mapped[Player] = relationship(back_populates="combine_result")
 
 
 class CombineTracking(Base):
@@ -63,7 +67,9 @@ class CombineTracking(Base):
     y: Mapped[float] = mapped_column(REAL)
     s: Mapped[float] = mapped_column(REAL, comment="speed (yards/s)")
     a: Mapped[float] = mapped_column(REAL, comment="acceleration (yards/s^2)")
-    dis: Mapped[float] = mapped_column(REAL, comment="distance travelled since previous frame (yards)")
+    dis: Mapped[float] = mapped_column(
+        REAL, comment="distance travelled since previous frame (yards)"
+    )
     dir: Mapped[float] = mapped_column(REAL, comment="direction of motion (degrees)")
 
-    player: Mapped["Player"] = relationship()
+    player: Mapped[Player] = relationship()

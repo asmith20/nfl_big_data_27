@@ -6,6 +6,16 @@ default:
 dev:
     uv run fastapi dev src/main.py
 
+# Check linting and formatting without changing files
+lint:
+    uv run ruff check
+    uv run ruff format --check
+
+# Auto-fix lint issues and format the code
+format:
+    uv run ruff check --fix
+    uv run ruff format
+
 # Load the CSVs in data/ into the database (truncates and reloads every table)
 load-data *args:
     uv run python -m scripts.load_data {{args}}
