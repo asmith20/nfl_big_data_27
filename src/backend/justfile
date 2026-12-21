@@ -1,0 +1,23 @@
+# Run `just` with no arguments to list recipes.
+default:
+    @just --list
+
+# Run the API with auto-reload at http://127.0.0.1:8000 (docs at /docs)
+dev:
+    uv run fastapi dev src/main.py
+
+# Load the CSVs in data/ into the database (truncates and reloads every table)
+load-data *args:
+    uv run python -m scripts.load_data {{args}}
+
+# Apply migrations up to `revision` (default: latest)
+migrate revision="head":
+    uv run alembic upgrade {{revision}}
+
+# Autogenerate a new migration from model changes, e.g. `just migration "add teams table"`
+migration message:
+    uv run alembic revision --autogenerate -m "{{message}}"
+
+# Roll back migrations to `revision` (default: one step)
+downgrade revision="-1":
+    uv run alembic downgrade {{revision}}
