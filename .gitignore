@@ -1,0 +1,8 @@
+# ignore data
+src/backend/data/*.csv
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.env
