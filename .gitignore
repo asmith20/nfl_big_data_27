@@ -6,3 +6,7 @@ src/backend/data/*.csv
 __pycache__/
 *.pyc
 .env
+
+# node
+node_modules/
+dist/

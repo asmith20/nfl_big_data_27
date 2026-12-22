@@ -53,3 +53,33 @@ Read-only endpoints, one per table. List endpoints accept `limit` and `offset` p
 | `GET /health` | |
 
 Most list endpoints return `{items, total, limit, offset}` (`limit` up to 1000). The two tracking endpoints return `{items, limit, offset, has_more}` instead (`limit` up to 10,000), since counting tens of millions of rows on each request would be slow.
+
+## Frontend
+
+React 19 + TypeScript, built with Vite, using React Router and TanStack Query. Lives in `src/frontend/`.
+
+Pages (in the sidebar):
+
+- **Player Lookup** (`/players`, `/players/:nflId`): search players by name, position and draft year, and view their measurables, combine drills, NGS scores and career outcomes.
+- **Position Stats** (`/positions`): placeholder for per-position tables and charts.
+
+In development, the Vite server proxies `/api/*` to the backend at `http://127.0.0.1:8000` (override with the `API_URL` environment variable), so run the backend's `just dev` alongside it.
+
+### Setup
+
+1. Install Node.js (LTS), e.g. with [nvm](https://github.com/nvm-sh/nvm): `nvm install --lts`. On a minimal Ubuntu/WSL install Node also needs `sudo apt install libatomic1`.
+2. From `src/frontend/`, run `just install`.
+
+### Commands
+
+Run from `src/frontend/`:
+
+| Command | Description |
+|---|---|
+| `just` | List available recipes |
+| `just install` | Install dependencies from `package-lock.json` |
+| `just dev` | Run the dev server at http://localhost:5173 |
+| `just build` | Type-check and build a production bundle into `dist/` |
+| `just preview` | Serve the production build locally |
+| `just typecheck` | Type-check without building |
+| `just lint` | Lint with ESLint |

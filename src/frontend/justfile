@@ -1,0 +1,27 @@
+# Run `just` with no arguments to list recipes.
+default:
+    @just --list
+
+# Install dependencies from package-lock.json (use `npm install <pkg>` to add new ones)
+install:
+    npm ci
+
+# Run the dev server at http://localhost:5173 (proxies /api to the backend on :8000)
+dev:
+    npm run dev
+
+# Type-check and build a production bundle into dist/
+build:
+    npm run build
+
+# Serve the production build from dist/ locally
+preview:
+    npm run preview
+
+# Type-check without building
+typecheck:
+    npm run typecheck
+
+# Lint with ESLint
+lint:
+    npm run lint
