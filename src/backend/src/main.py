@@ -5,6 +5,7 @@ from src.combine.router import router as combine_router
 from src.database import DbSession
 from src.game_tracking.router import router as game_tracking_router
 from src.games.router import router as games_router
+from src.leaderboards.router import router as leaderboards_router
 from src.players.router import router as players_router
 
 # Importing every router also imports every domain's models, which SQLAlchemy needs
@@ -16,6 +17,7 @@ app.include_router(players_router)
 app.include_router(combine_router)
 app.include_router(games_router)
 app.include_router(game_tracking_router)
+app.include_router(leaderboards_router)
 
 
 @app.get("/health", tags=["meta"])

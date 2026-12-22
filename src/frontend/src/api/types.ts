@@ -60,3 +60,65 @@ export interface PlayerDetail extends Player {
   combine_result: CombineResult | null
   career_successes: CareerSuccesses | null
 }
+
+// --- Leaderboards (src/backend/src/leaderboards/schemas.py) ---
+
+export type PositionGroup = 'defense' | 'pass_protection' | 'receiving'
+
+export interface LeaderboardPosition {
+  position: NflPosition
+  group: PositionGroup
+}
+
+export interface LeaderboardRow {
+  nfl_id: number
+  display_name: string
+  draft_year: number
+  nfl_position: NflPosition
+  games: number
+  snaps: number
+}
+
+export interface DefenseRow extends LeaderboardRow {
+  pass_rush_snaps: number
+  pressures: number
+  pressure_rate: number | null
+  sacks: number
+  tackles: number
+  assists: number
+  tackles_for_loss: number
+  forced_fumbles: number
+  avg_get_off: number | null
+  coverage_snaps: number
+  man_coverage_rate: number | null
+}
+
+export interface PassProtectionRow extends LeaderboardRow {
+  pass_block_snaps: number
+  pressures_allowed: number
+  pressure_rate_allowed: number | null
+  sacks_allowed: number
+  avg_peak_pressure_probability: number | null
+  avg_time_to_pressure: number | null // seconds
+  avg_rushers_encountered: number | null
+}
+
+export interface ReceivingRow extends LeaderboardRow {
+  routes: number
+  targets: number
+  receptions: number
+  catch_rate: number | null
+  receiving_yards: number
+  yards_per_route: number | null
+  yards_after_catch: number
+  yac_over_expected: number | null
+  avg_separation: number | null // yards
+  rushes: number
+  rushing_yards: number
+  fumbles: number
+}
+
+export type Leaderboard =
+  | { group: 'defense'; position: NflPosition; rows: DefenseRow[] }
+  | { group: 'pass_protection'; position: NflPosition; rows: PassProtectionRow[] }
+  | { group: 'receiving'; position: NflPosition; rows: ReceivingRow[] }

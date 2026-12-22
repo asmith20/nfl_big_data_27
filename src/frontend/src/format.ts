@@ -19,6 +19,21 @@ export function count(value: number): string {
   return integerFormat.format(value)
 }
 
+/** A 0–1 share as a percentage, e.g. 0.2128 -> 21.3%. */
+export function percent(value: number): string {
+  return `${(value * 100).toFixed(1)}%`
+}
+
+export function decimal(value: number, digits = 2): string {
+  return value.toFixed(digits)
+}
+
+/** A decimal with an explicit sign, e.g. +4.2 / −1.3. */
+export function signed(value: number, digits = 1): string {
+  const text = Math.abs(value).toFixed(digits)
+  return value > 0 ? `+${text}` : value < 0 ? `−${text}` : text
+}
+
 /** Whole years between an ISO birth date and `on` (default today). */
 export function age(birthDate: string, on: Date = new Date()): number {
   const birth = new Date(`${birthDate}T00:00:00`)

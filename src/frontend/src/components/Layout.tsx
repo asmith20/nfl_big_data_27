@@ -2,7 +2,7 @@ import { NavLink, Outlet } from 'react-router'
 
 const NAV_ITEMS = [
   { to: '/players', label: 'Player Lookup' },
-  { to: '/positions', label: 'Position Stats' },
+  { to: '/leaderboard', label: 'Positional Leaderboard' },
 ]
 
 export default function Layout() {

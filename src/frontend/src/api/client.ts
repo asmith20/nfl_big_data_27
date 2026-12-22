@@ -1,4 +1,11 @@
-import type { NflPosition, Page, Player, PlayerDetail } from './types'
+import type {
+  Leaderboard,
+  LeaderboardPosition,
+  NflPosition,
+  Page,
+  Player,
+  PlayerDetail,
+} from './types'
 
 // Proxied to the backend by Vite (see vite.config.ts).
 const API_BASE = '/api'
@@ -53,4 +60,22 @@ export function getPlayer(nflId: number, signal?: AbortSignal) {
 /** Every NFL position, in roster order (offense, defense, special teams). */
 export function listPositions(signal?: AbortSignal) {
   return get<NflPosition[]>('/positions', {}, signal)
+}
+
+/** Positions that have a leaderboard, in roster order, with the metric group each shows. */
+export function listLeaderboardPositions(signal?: AbortSignal) {
+  return get<LeaderboardPosition[]>('/leaderboards', {}, signal)
+}
+
+export interface LeaderboardFilters {
+  season?: number
+  season_type?: string
+}
+
+export function getLeaderboard(
+  position: NflPosition,
+  filters: LeaderboardFilters,
+  signal?: AbortSignal,
+) {
+  return get<Leaderboard>(`/leaderboards/${encodeURIComponent(position)}`, { ...filters }, signal)
 }

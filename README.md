@@ -50,9 +50,13 @@ Read-only endpoints, one per table. List endpoints accept `limit` and `offset` p
 | `GET /games`, `GET /games/{game_id}` | `season`, `season_type`, `week`, `team` (home or visitor) |
 | `GET /player-plays` | `game_id`, `play_id`, `nfl_id`, `team_abbr` |
 | `GET /game-tracking` | `game_id`, `play_id`, `nfl_id`, `event` |
+| `GET /leaderboards` (positions with a leaderboard and their metric group) | |
+| `GET /leaderboards/{position}` | `season`, `season_type` |
 | `GET /health` | |
 
 Most list endpoints return `{items, total, limit, offset}` (`limit` up to 1000). The two tracking endpoints return `{items, limit, offset, has_more}` instead (`limit` up to 10,000), since counting tens of millions of rows on each request would be slow.
+
+`GET /leaderboards/{position}` returns `{group, position, rows}` with one row of per-player totals from `player_play` (excluding plays nullified by penalty), unpaginated. The metrics depend on `group`: `receiving` (RB, FB, WR, TE) for routes, targets, receiving, YAC, separation and rushing; `pass_protection` (T, G, C) for pressures and sacks allowed; `defense` (DL, LB, DB) for pass rush, tackling and coverage. Other positions return 404.
 
 ## Frontend
 
@@ -61,7 +65,7 @@ React 19 + TypeScript, built with Vite, using React Router and TanStack Query. L
 Pages (in the sidebar):
 
 - **Player Lookup** (`/players`, `/players/:nflId`): search players by name, position and draft year, and view their measurables, combine drills, NGS scores and career outcomes.
-- **Position Stats** (`/positions`): placeholder for per-position tables and charts.
+- **Positional Leaderboard** (`/leaderboard`): pick a position (plus optional season, game type and minimum volume) to get a sortable table of its players. Defensive positions show pass-rush, tackling and coverage metrics; offensive linemen show pass-protection metrics; receivers and backs show receiving and rushing metrics.
 
 In development, the Vite server proxies `/api/*` to the backend at `http://127.0.0.1:8000` (override with the `API_URL` environment variable), so run the backend's `just dev` alongside it.
 
