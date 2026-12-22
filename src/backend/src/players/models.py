@@ -1,13 +1,44 @@
 from datetime import date
+from enum import StrEnum
 from typing import TYPE_CHECKING
 
-from sqlalchemy import ForeignKey, SmallInteger, String
+from sqlalchemy import Enum, ForeignKey, SmallInteger, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.database import Base
 
 if TYPE_CHECKING:
     from src.combine.models import CombineResult
+
+
+class NFLPosition(StrEnum):
+    """A player's NFL roster position, as abbreviated in players.csv."""
+
+    # Offense
+    QB = "QB"
+    RB = "RB"
+    FB = "FB"
+    WR = "WR"
+    TE = "TE"
+    T = "T"
+    G = "G"
+    C = "C"
+    # Defense
+    DE = "DE"
+    DT = "DT"
+    NT = "NT"
+    OLB = "OLB"
+    ILB = "ILB"
+    MLB = "MLB"
+    LB = "LB"
+    CB = "CB"
+    FS = "FS"
+    SS = "SS"
+    DB = "DB"
+    # Special teams
+    K = "K"
+    P = "P"
+    LS = "LS"
 
 
 class Player(Base):
@@ -18,7 +49,10 @@ class Player(Base):
     nfl_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
     display_name: Mapped[str] = mapped_column(String(64))
     draft_year: Mapped[int] = mapped_column(SmallInteger, index=True)
-    nfl_position: Mapped[str] = mapped_column(String(3), index=True)
+    nfl_position: Mapped[NFLPosition] = mapped_column(
+        Enum(NFLPosition, name="nfl_position", values_callable=lambda e: [m.value for m in e]),
+        index=True,
+    )
     birth_date: Mapped[date]
     college_name: Mapped[str] = mapped_column(String(64))
     college_conference: Mapped[str] = mapped_column(String(64))

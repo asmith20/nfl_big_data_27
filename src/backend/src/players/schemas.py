@@ -1,6 +1,7 @@
 from datetime import date
 
 from src.combine.schemas import CombineResultRead
+from src.players.models import NFLPosition
 from src.schemas import ORMModel
 
 
@@ -8,7 +9,7 @@ class PlayerRead(ORMModel):
     nfl_id: int
     display_name: str
     draft_year: int
-    nfl_position: str
+    nfl_position: NFLPosition
     birth_date: date
     college_name: str
     college_conference: str

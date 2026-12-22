@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from src.players.models import Player, PlayerCareerSuccesses
+from src.players.models import NFLPosition, Player, PlayerCareerSuccesses
 from src.utils import PageParams, paginate, where_equal
 
 
@@ -10,7 +10,7 @@ def list_players(
     page: PageParams,
     *,
     draft_year: int | None = None,
-    nfl_position: str | None = None,
+    nfl_position: NFLPosition | None = None,
     college_conference: str | None = None,
     name: str | None = None,
 ) -> dict:

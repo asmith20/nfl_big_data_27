@@ -40,6 +40,17 @@ def test_list_players_pagination(client):
     assert body["total"] == 3
 
 
+def test_list_positions(client):
+    body = client.get("/positions").json()
+    assert body[:3] == ["QB", "RB", "FB"]
+    assert {"WR", "DE", "LS"} <= set(body)
+    assert len(body) == len(set(body))
+
+
+def test_list_players_rejects_unknown_position(client):
+    assert client.get("/players", params={"nfl_position": "XYZ"}).status_code == 422
+
+
 @pytest.mark.parametrize("params", [{"limit": 0}, {"limit": 1001}, {"offset": -1}])
 def test_list_players_rejects_invalid_paging(client, params):
     assert client.get("/players", params=params).status_code == 422

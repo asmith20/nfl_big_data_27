@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException
 
 from src.database import DbSession
 from src.players import service
+from src.players.models import NFLPosition
 from src.players.schemas import PlayerCareerSuccessesRead, PlayerDetail, PlayerRead
 from src.schemas import Page
 from src.utils import PageDep
@@ -14,7 +15,7 @@ def list_players(
     db: DbSession,
     page: PageDep,
     draft_year: int | None = None,
-    nfl_position: str | None = None,
+    nfl_position: NFLPosition | None = None,
     college_conference: str | None = None,
     name: str | None = None,
 ):
@@ -27,6 +28,12 @@ def list_players(
         college_conference=college_conference,
         name=name,
     )
+
+
+@router.get("/positions", response_model=list[NFLPosition])
+def list_positions():
+    """Every NFL position a player can have, in roster order (offense, defense, special teams)."""
+    return list(NFLPosition)
 
 
 @router.get("/players/{nfl_id}", response_model=PlayerDetail)
