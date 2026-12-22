@@ -2,6 +2,26 @@
 
 Visualizing trends in NFL combine data.
 
+## Docker
+
+The whole stack (PostgreSQL, backend, frontend) can run with Docker Compose from the repo root, using `docker-compose.yml` and the `Dockerfile` in each of `src/backend/` and `src/frontend/`. The frontend container serves the production build with nginx and proxies `/api/*` to the backend, the same way the Vite dev server does.
+
+Migrations run automatically on startup (the one-shot `migrate` service). The database lives in the `pgdata` volume, separate from any local PostgreSQL. Its credentials default to `postgres`/`postgres` and the database name to `nfl_big_data`. To change them, set `POSTGRES_USER`, `POSTGRES_PASSWORD` or `POSTGRES_DB` in a root `.env`. Host ports default to 8080 (frontend) and 8000 (backend); change them with `FRONTEND_PORT` and `BACKEND_PORT`.
+
+### Commands
+
+Run from the repo root (requires Docker and [just](https://github.com/casey/just)):
+
+| Command | Description |
+|---|---|
+| `just` | List available recipes |
+| `just up` | Build the images and start the stack in the background (app at http://localhost:8080, API at http://localhost:8000) |
+| `just down` | Stop the stack (`just down -v` also deletes the database volume) |
+| `just logs` | Follow logs (or `just logs backend` for one service) |
+| `just load-data` | Truncate and reload the Compose database from the CSVs in `src/backend/data/` (~4 min) |
+
+First-time setup: `just up && just load-data`.
+
 ## Backend
 
 FastAPI + SQLAlchemy + Alembic on Python 3.14, backed by PostgreSQL. Lives in `src/backend/`.

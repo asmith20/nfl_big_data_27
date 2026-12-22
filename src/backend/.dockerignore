@@ -1,0 +1,11 @@
+# CSVs are mounted at runtime (see docker-compose.yml), not baked into the image.
+data/
+.venv/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+# Local settings; the container gets its settings from environment variables.
+**/.env
+Dockerfile
+.dockerignore
