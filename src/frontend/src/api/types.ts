@@ -7,11 +7,14 @@ export interface Page<T> {
   offset: number
 }
 
+// One of the backend's NFLPosition values; the full list comes from GET /positions.
+export type NflPosition = string
+
 export interface Player {
   nfl_id: number
   display_name: string
   draft_year: number
-  nfl_position: string
+  nfl_position: NflPosition
   birth_date: string // ISO date
   college_name: string
   college_conference: string

@@ -1,4 +1,4 @@
-import type { Page, Player, PlayerDetail } from './types'
+import type { NflPosition, Page, Player, PlayerDetail } from './types'
 
 // Proxied to the backend by Vite (see vite.config.ts).
 const API_BASE = '/api'
@@ -36,7 +36,7 @@ async function get<T>(path: string, params: QueryParams = {}, signal?: AbortSign
 
 export interface PlayerFilters {
   name?: string
-  nfl_position?: string
+  nfl_position?: NflPosition
   draft_year?: number
   limit?: number
   offset?: number
@@ -48,4 +48,9 @@ export function listPlayers(filters: PlayerFilters, signal?: AbortSignal) {
 
 export function getPlayer(nflId: number, signal?: AbortSignal) {
   return get<PlayerDetail>(`/players/${nflId}`, {}, signal)
+}
+
+/** Every NFL position, in roster order (offense, defense, special teams). */
+export function listPositions(signal?: AbortSignal) {
+  return get<NflPosition[]>('/positions', {}, signal)
 }

@@ -1,9 +1,9 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 
-import { listPlayers } from '../api/client'
+import { listPlayers, listPositions } from '../api/client'
 import PlayerDetailPanel from '../components/PlayerDetailPanel'
-import { DRAFT_YEARS, NFL_POSITIONS } from '../constants'
+import { DRAFT_YEARS } from '../constants'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 
 const PAGE_SIZE = 25
@@ -46,6 +46,13 @@ export default function PlayerLookup() {
     placeholderData: keepPreviousData,
   })
 
+  // The list is fixed by the backend's NFLPosition enum, so fetch it once per session.
+  const positions = useQuery({
+    queryKey: ['positions'],
+    queryFn: ({ signal }) => listPositions(signal),
+    staleTime: Infinity,
+  })
+
   const total = players.data?.total ?? 0
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
   const selectedId = nflId ? Number(nflId) : null
@@ -73,9 +80,11 @@ export default function PlayerLookup() {
                 value={position}
                 onChange={(e) => updateParam('pos', e.target.value)}
                 aria-label="Position"
+                disabled={positions.isPending}
+                title={positions.isError ? `Couldn't load positions: ${positions.error.message}` : undefined}
               >
                 <option value="">All positions</option>
-                {NFL_POSITIONS.map((p) => (
+                {positions.data?.map((p) => (
                   <option key={p} value={p}>
                     {p}
                   </option>
