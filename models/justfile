@@ -6,9 +6,13 @@ default:
 install:
     uv sync
 
-# Train the DL pressure-rate random forest from combine metrics; extra args go to the script, e.g. `just train-dl-pressure --min-snaps 50`
+# Train DL pressure-rate models from combine metrics (random forest by default); extra args go to the script, e.g. `just train-dl-pressure --model xgboost svr`
 train-dl-pressure *args:
     uv run python dline_pressure_rate.py {{args}}
+
+# Train and compare all three DL pressure-rate models (random forest, XGBoost, SVR); extra args go to the script
+train-dl-pressure-all *args:
+    uv run python dline_pressure_rate.py --model all {{args}}
 
 # Check linting and formatting without changing files
 lint:

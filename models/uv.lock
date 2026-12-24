@@ -1231,6 +1231,7 @@ dependencies = [
     { name = "mlflow" },
     { name = "pandas" },
     { name = "scikit-learn" },
+    { name = "xgboost-cpu" },
 ]
 
 [package.dev-dependencies]
@@ -1245,6 +1246,7 @@ requires-dist = [
     { name = "mlflow", specifier = ">=3.19.0" },
     { name = "pandas", specifier = ">=2.3" },
     { name = "scikit-learn", specifier = ">=1.8" },
+    { name = "xgboost-cpu", specifier = ">=3.5.0" },
 ]
 
 [package.metadata.requires-dev]
@@ -2162,6 +2164,22 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/a4/34/4dd12fc8bb7d61c91467ec3efe415ffa7d5456f799954b40c5bbaeae470e/werkzeug-3.1.9.tar.gz", hash = "sha256:55ca7c70a75689be937aa27f8ff4b018f06ff4838fc73045560bf0f5a1291060", size = 940188, upload-time = "2026-09-27T18:33:41.637Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a1/38/df03f564f43cec2684823f3cccae1a652ee7face1cbaa76fb223096e64d7/werkzeug-3.1.9-py3-none-any.whl", hash = "sha256:6392e50c78460ba618e5b21f08a71f59c99ce99cdc6cf6e3dd7e6ccca8754fab", size = 228700, upload-time = "2026-09-27T18:33:39.685Z" },
+]
+
+[[package]]
+name = "xgboost-cpu"
+version = "3.5.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+    { name = "scipy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/8c/69/a2bba2bc42dbe821b20313f782cf3bd3ecfc61c5ab261e5f99afe49f55b6/xgboost_cpu-3.5.0.tar.gz", hash = "sha256:efb1b75d53e888d2899499eaa795d63f4316c737b9f77f4e788c6983a84a9372", size = 1238934, upload-time = "2026-12-21T14:17:32.605Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/43/0a/b33683846ffac17c44fc5c8447259011125ec77ced1639a381d82ca27fa5/xgboost_cpu-3.5.0-py3-none-manylinux_2_28_aarch64.whl", hash = "sha256:73097003b8b546057d9f0f43f82e51b0d9b65b47c533ddc5027e33f2b40fa9aa", size = 5567744, upload-time = "2026-12-21T14:17:30.894Z" },
+    { url = "https://files.pythonhosted.org/packages/77/db/71705804d9016b3473da2e9f14c1d5a0250eae0552f36456ec9304a78b37/xgboost_cpu-3.5.0-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:fcaa969283cfc268d3fb31f98cb3507591c112362757b73d7ee7c1b82046f32a", size = 6278049, upload-time = "2026-12-21T14:17:28.41Z" },
+    { url = "https://files.pythonhosted.org/packages/84/c9/7030d113bb24c1f3b21519f47ca9c291d44feee12934fa91692f7e57ec90/xgboost_cpu-3.5.0-py3-none-win_amd64.whl", hash = "sha256:246144c8d20a0f2f0b134810dd49cd0baf4019f7243267885395920866eb4bae", size = 2244731, upload-time = "2026-12-21T14:17:25.085Z" },
+    { url = "https://files.pythonhosted.org/packages/9d/93/d5491392e880079f1cfe506178bbae7c1245f96b2937e5ff4e57ed046e87/xgboost_cpu-3.5.0-py3-none-win_arm64.whl", hash = "sha256:676dde21f17a4a57397a405a3c8329997e15cc70c31402051344baa23020eade", size = 2191057, upload-time = "2026-12-21T14:17:22.205Z" },
 ]
 
 [[package]]

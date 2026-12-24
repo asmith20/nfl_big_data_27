@@ -33,6 +33,18 @@ The model uses the 12 raw measurements from `combine_results.csv`. Missing is th
 
 Skipped drills are filled with the median, computed within each CV fold. Each drill also gets a "skipped" flag, so the model can use the fact that a player sat out.
 
+## Results
+
+Nested 5-fold CV on the 59 players (`just train-dl-pressure-all`). Predicting the mean every time gives an RMSE of 0.0359.
+
+| Model | RMSE | MAE | R² |
+|---|---|---|---|
+| Random forest | 0.0275 ± 0.0034 | 0.0234 | 0.30 ± 0.20 |
+| XGBoost | 0.0278 ± 0.0035 | 0.0233 | 0.28 ± 0.21 |
+| SVR | 0.0287 ± 0.0042 | 0.0244 | 0.23 ± 0.24 |
+
+The differences between models are much smaller than the fold-to-fold spread, so none is clearly better. Weight and 40-yard dash rank highest for both tree models.
+
 Not used:
 - **NGS scores:** `ngs_athleticism_score` is built from the drills above, `ngs_college_production_score` isn't a combine metric, and `ngs_final_score` blends the two.
 - **Combine drill tracking data** (`combine_tracking.csv`).

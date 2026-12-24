@@ -83,16 +83,25 @@ Most list endpoints return `{items, total, limit, offset}` (`limit` up to 1000).
 
 ## Models
 
-scikit-learn models trained on the CSVs in `src/backend/data/`. Lives in `models/`, a separate uv project so the API doesn't depend on scikit-learn.
+scikit-learn and XGBoost models trained on the CSVs in `src/backend/data/`. Lives in `models/`, a separate uv project so the API doesn't depend on them. See [models/README.md](models/README.md) for how the target is calculated and which combine features are used.
 
-- **DL pressure rate** (`dline_pressure_rate.py`, class `DLinePressureRatePrediction`): a random forest that predicts a defensive lineman's (DE, DT, NT) pass-rush pressure rate from combine measurables alone. The pressure rate is defined the same way as on the defense leaderboard. Only players with at least 100 pass-rush snaps are included (`--min-snaps`). Hyperparameters come from a grid search over K-fold CV, and the reported scores come from nested CV. The best pipeline is refit on all players and saved to `models/artifacts/dl_pressure_rate.joblib` (git-ignored).
+- **DL pressure rate** (`dline_pressure_rate.py`, class `DLinePressureRatePrediction`): predicts a defensive lineman's (DE, DT, NT) pass-rush pressure rate from combine measurables alone. The pressure rate is defined the same way as on the defense leaderboard. Only players with at least 100 pass-rush snaps are included (`--min-snaps`).
 
-Each training run is logged to MLflow, in the `dl-pressure-rate` experiment, with:
+  Three model types are defined in `estimators.py`; choose them with `--model` (`random_forest`, `xgboost`, `svr` or `all`):
+  - **Random forest:** median imputation with "drill skipped" indicators.
+  - **XGBoost:** handles skipped drills natively.
+  - **SVR:** imputation and standardized inputs and target.
 
-- **Parameters:** the data and CV settings, the search grid and the best hyperparameters.
+  For each type, hyperparameters come from a grid search over K-fold CV, and the reported scores come from nested CV. Training several types also prints a comparison table. Each best model is refit on all players and saved to `models/artifacts/dl_pressure_rate_<model>.joblib` (git-ignored).
+
+  Feature importance is the model's own measure by default: impurity for the random forest, gain for XGBoost. SVR has none, so it uses permutation importance, the increase in RMSE when a column is shuffled. `--importance permutation` uses permutation importance for every type, so the three can be compared directly.
+
+Each model type is logged as its own MLflow run (named after the type unless `--run-name` is given) in the `dl-pressure-rate` experiment, with:
+
+- **Parameters:** the model type, the data and CV settings, the search grid, the importance measure and the best hyperparameters (prefix stripped, e.g. `best_max_depth`, `best_C`).
 - **Metrics:** the nested-CV RMSE, MAE and R² (mean and std), the predict-the-mean baseline RMSE and the inner-CV RMSE. Per-fold values are logged as `outer_fold_*` steps.
 - **Artifacts under `results/`:** the training data, the feature importances and the full grid-search table. With `--plot-importances`, also `feature_importances.png`.
-- **Model:** the refit model, with its signature, registered as a new version of the `dl-pressure-rate` registered model. Load it with `mlflow.pyfunc.load_model("models:/dl-pressure-rate/latest")`; it takes the 12 combine columns, with NaN for skipped drills.
+- **Model:** the refit model, with its signature. XGBoost is saved in its native format and the others with skops. It's registered as a new version of `dl-pressure-rate-random-forest`, `dl-pressure-rate-xgboost` or `dl-pressure-rate-svr`. Load one with, e.g., `mlflow.pyfunc.load_model("models:/dl-pressure-rate-xgboost/latest")`; it takes the 12 combine columns, with NaN for skipped drills.
 
 ### Setup
 
@@ -106,8 +115,9 @@ Run from `models/`:
 |---|---|
 | `just` | List available recipes |
 | `just install` | Install the model dependencies into `models/.venv` |
-| `just train-dl-pressure` | Evaluate with nested CV, grid-search and train the DL pressure-rate model, save it, and log the run to MLflow (~1–2 min). Options: `--min-snaps N`, `--folds K`, `--seed N`, `--output PATH`, `--skip-eval`, `--run-name NAME`, `--tracking-uri URI`, `--no-register`, `--no-mlflow`, `--plot-importances [PATH]`, `--plot-top N` |
-| `just train-dl-pressure --plot-importances` | Also save a feature-importance bar chart to `models/artifacts/dl_pressure_rate_feature_importances.png` (or `PATH`) and log it to MLflow. `--plot-top N` charts only the N most important features |
+| `just train-dl-pressure` | Evaluate with nested CV, grid-search and train a DL pressure-rate model (random forest by default), save it, and log the run to MLflow (~1–2 min). Options: `--model TYPE [TYPE ...]`, `--min-snaps N`, `--folds K`, `--seed N`, `--output-dir DIR`, `--skip-eval`, `--importance {auto,native,permutation}`, `--run-name NAME`, `--tracking-uri URI`, `--no-register`, `--no-mlflow`, `--plot-importances`, `--plot-top N` |
+| `just train-dl-pressure-all` | The same for all three model types (random forest, XGBoost, SVR), then print a nested-CV comparison (~2 min). Takes the same options |
+| `just train-dl-pressure --plot-importances` | Also save a feature-importance bar chart per model to `models/artifacts/dl_pressure_rate_<model>_feature_importances.png` and log it to MLflow. `--plot-top N` charts only the N most important features |
 | `just lint` | Check linting and formatting with Ruff, without changing files |
 | `just format` | Auto-fix lint issues and format the code with Ruff |
 

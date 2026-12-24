@@ -63,33 +63,39 @@ def plot_feature_importances(
     labels: dict[str, str] | None = None,
     top_n: int | None = None,
     label_top: int = 3,
+    as_share: bool = True,
+    xlabel: str | None = None,
 ) -> Path:
-    """Save a horizontal bar chart of `importances` (feature name -> share, summing to 1) as PNG.
+    """Save a horizontal bar chart of `importances` (feature name -> importance) as a PNG.
 
     Bars are sorted largest first. `labels` maps feature names to display names; `top_n` keeps
     only the largest; the `label_top` largest bars get their value printed at the tip, and the
-    axis carries the rest.
+    axis carries the rest. With `as_share` (importances summing to 1) values read as
+    percentages; otherwise as plain numbers, e.g. a permutation importance's increase in error.
+    Negative values (a feature that helped less than noise) are drawn as zero-length bars.
     """
     importances = importances.sort_values(ascending=False)
     if top_n is not None:
         importances = importances.head(top_n)
     names = [(labels or {}).get(name, name) for name in importances.index]
     n = len(importances)
+    value_text = "{:.1%}".format if as_share else "{:.4f}".format
 
     plot_h_in = n * ROW_PX / DPI
-    fig_h_in = plot_h_in + MARGINS_IN["top"] + MARGINS_IN["bottom"]
+    bottom_in = MARGINS_IN["bottom"] + (0.25 if xlabel else 0)
+    fig_h_in = plot_h_in + MARGINS_IN["top"] + bottom_in
     fig = Figure(figsize=(WIDTH_IN, fig_h_in), dpi=DPI, facecolor=SURFACE)
     ax = fig.add_axes(
         (
             MARGINS_IN["left"] / WIDTH_IN,
-            MARGINS_IN["bottom"] / fig_h_in,
+            bottom_in / fig_h_in,
             (WIDTH_IN - MARGINS_IN["left"] - MARGINS_IN["right"]) / WIDTH_IN,
             plot_h_in / fig_h_in,
         )
     )
     ax.set_facecolor(SURFACE)
 
-    x_max = float(importances.max()) * 1.12  # headroom for the tip labels
+    x_max = max(float(importances.max()), 1e-9) * 1.12  # headroom for the tip labels
     ax.set_xlim(0, x_max)
     ax.set_ylim(n - 0.5, -0.5)  # largest on top
 
@@ -98,11 +104,12 @@ def plot_feature_importances(
     x_per_px = x_max / plot_w_px
     y_per_px = 1 / ROW_PX
     for i, value in enumerate(importances):
-        bar = _bar_path(value, i, BAR_PX * y_per_px, RADIUS_PX * x_per_px, RADIUS_PX * y_per_px)
+        width = max(value, 0.0)
+        bar = _bar_path(width, i, BAR_PX * y_per_px, RADIUS_PX * x_per_px, RADIUS_PX * y_per_px)
         ax.add_patch(PathPatch(bar, facecolor=SERIES, edgecolor="none", zorder=2))
-        if i < label_top:
+        if i < label_top and value > 0:
             ax.annotate(
-                f"{value:.1%}",
+                value_text(value),
                 (value, i),
                 xytext=(6, 0),
                 textcoords="offset points",
@@ -112,7 +119,10 @@ def plot_feature_importances(
             )
 
     ax.set_yticks(range(n), names, fontsize=9.5, color=TEXT_PRIMARY)
-    ax.xaxis.set_major_formatter(PercentFormatter(xmax=1, decimals=0))
+    if as_share:
+        ax.xaxis.set_major_formatter(PercentFormatter(xmax=1, decimals=0))
+    if xlabel:
+        ax.set_xlabel(xlabel, fontsize=8.5, color=TEXT_SECONDARY, labelpad=8)
     ax.tick_params(axis="x", labelsize=8.5, colors=TEXT_SECONDARY, length=0, pad=6)
     ax.tick_params(axis="y", length=0, pad=8)
     ax.grid(axis="x", color=GRID, linewidth=PX, zorder=0)
