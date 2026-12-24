@@ -1,6 +1,6 @@
 # NFL Big Data 2027
 
-Visualizing trends in NFL combine data.
+Visualizing trends in NFL combine data. Kaggle competition info here: https://www.kaggle.com/competitions/nfl-big-data-bowl-2027 
 
 ## Docker
 
