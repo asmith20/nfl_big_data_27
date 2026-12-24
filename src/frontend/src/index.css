@@ -93,6 +93,21 @@ dd {
   color: #fff;
 }
 
+.sidebar-external {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .nav-link.active {
   background: rgb(255 255 255 / 0.12);
   color: #fff;

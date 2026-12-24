@@ -119,6 +119,8 @@ Pages (in the sidebar):
 - **Player Lookup** (`/players`, `/players/:nflId`): search players by name, position and draft year, and view their measurables, combine drills, NGS scores and career outcomes.
 - **Positional Leaderboard** (`/leaderboard`): pick a position (plus optional season, game type and minimum volume) to get a sortable table of its players. Defensive positions show pass-rush, tackling and coverage metrics; offensive linemen show pass-protection metrics; receivers and backs show receiving and rushing metrics.
 
+Below the pages, the sidebar links to the MLflow UI in a new tab. The link uses the host the app was loaded from, on port 5000. Set `VITE_MLFLOW_PORT` to change the port; it's read at build time. Under Docker Compose it's set from `MLFLOW_PORT` automatically.
+
 In development, the Vite server proxies `/api/*` to the backend at `http://127.0.0.1:8000` (override with the `API_URL` environment variable), so run the backend's `just dev` alongside it.
 
 ### Setup
