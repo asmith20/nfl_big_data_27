@@ -1,6 +1,9 @@
 # ignore data
 src/backend/data/*.csv
 
+# trained models
+models/artifacts/
+
 # python
 .venv/
 __pycache__/

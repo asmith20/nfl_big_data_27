@@ -1,0 +1,21 @@
+# Run `just` with no arguments to list recipes.
+default:
+    @just --list
+
+# Install the model dependencies into models/.venv
+install:
+    uv sync
+
+# Train the DL pressure-rate random forest from combine metrics; extra args go to the script, e.g. `just train-dl-pressure --min-snaps 50`
+train-dl-pressure *args:
+    uv run python dline_pressure_rate.py {{args}}
+
+# Check linting and formatting without changing files
+lint:
+    uv run ruff check
+    uv run ruff format --check
+
+# Auto-fix lint issues and format the code
+format:
+    uv run ruff check --fix
+    uv run ruff format
