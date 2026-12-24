@@ -91,7 +91,7 @@ Each training run is logged to MLflow, in the `dl-pressure-rate` experiment, wit
 
 - **Parameters:** the data and CV settings, the search grid and the best hyperparameters.
 - **Metrics:** the nested-CV RMSE, MAE and R² (mean and std), the predict-the-mean baseline RMSE and the inner-CV RMSE. Per-fold values are logged as `outer_fold_*` steps.
-- **Artifacts under `results/`:** the training data, the feature importances and the full grid-search table.
+- **Artifacts under `results/`:** the training data, the feature importances and the full grid-search table. With `--plot-importances`, also `feature_importances.png`.
 - **Model:** the refit model, with its signature, registered as a new version of the `dl-pressure-rate` registered model. Load it with `mlflow.pyfunc.load_model("models:/dl-pressure-rate/latest")`; it takes the 12 combine columns, with NaN for skipped drills.
 
 ### Setup
@@ -106,7 +106,8 @@ Run from `models/`:
 |---|---|
 | `just` | List available recipes |
 | `just install` | Install the model dependencies into `models/.venv` |
-| `just train-dl-pressure` | Evaluate with nested CV, grid-search and train the DL pressure-rate model, save it, and log the run to MLflow (~1–2 min). Options: `--min-snaps N`, `--folds K`, `--seed N`, `--output PATH`, `--skip-eval`, `--run-name NAME`, `--tracking-uri URI`, `--no-register`, `--no-mlflow` |
+| `just train-dl-pressure` | Evaluate with nested CV, grid-search and train the DL pressure-rate model, save it, and log the run to MLflow (~1–2 min). Options: `--min-snaps N`, `--folds K`, `--seed N`, `--output PATH`, `--skip-eval`, `--run-name NAME`, `--tracking-uri URI`, `--no-register`, `--no-mlflow`, `--plot-importances [PATH]`, `--plot-top N` |
+| `just train-dl-pressure --plot-importances` | Also save a feature-importance bar chart to `models/artifacts/dl_pressure_rate_feature_importances.png` (or `PATH`) and log it to MLflow. `--plot-top N` charts only the N most important features |
 | `just lint` | Check linting and formatting with Ruff, without changing files |
 | `just format` | Auto-fix lint issues and format the code with Ruff |
 

@@ -31,9 +31,13 @@ from sklearn.impute import SimpleImputer
 from sklearn.model_selection import GridSearchCV, KFold, cross_validate
 from sklearn.pipeline import Pipeline
 
+from plots import plot_feature_importances
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATA_DIR = REPO_ROOT / "src" / "backend" / "data"
-DEFAULT_MODEL_PATH = Path(__file__).resolve().parent / "artifacts" / "dl_pressure_rate.joblib"
+ARTIFACTS_DIR = Path(__file__).resolve().parent / "artifacts"
+DEFAULT_MODEL_PATH = ARTIFACTS_DIR / "dl_pressure_rate.joblib"
+DEFAULT_IMPORTANCES_PLOT_PATH = ARTIFACTS_DIR / "dl_pressure_rate_feature_importances.png"
 
 DEFAULT_TRACKING_URI = os.environ.get("MLFLOW_TRACKING_URI", "http://localhost:5000")
 EXPERIMENT_NAME = "dl-pressure-rate"
@@ -58,6 +62,25 @@ COMBINE_FEATURES = [
     "short_shuttle",
     "bench_reps",
 ]
+
+FEATURE_LABELS = {
+    "combine_height": "Height",
+    "combine_weight": "Weight",
+    "hand_size": "Hand size",
+    "arm_length": "Arm length",
+    "wing_span": "Wingspan",
+    "ten_yd_split": "10-yard split",
+    "forty": "40-yard dash",
+    "vertical": "Vertical jump",
+    "broad_jump": "Broad jump",
+    "three_cone": "3-cone drill",
+    "short_shuttle": "Short shuttle",
+    "bench_reps": "Bench press reps",
+}
+# The imputer's "drill was skipped" indicator columns, e.g. missingindicator_forty.
+FEATURE_LABELS |= {
+    f"missingindicator_{name}": f"{label} skipped" for name, label in FEATURE_LABELS.items()
+}
 
 TARGET = "pressure_rate"
 
@@ -265,6 +288,22 @@ class DLinePressureRatePrediction:
         importances = best.named_steps["forest"].feature_importances_
         return pd.Series(importances, index=names).sort_values(ascending=False)
 
+    def plot_feature_importances(
+        self, path: Path = DEFAULT_IMPORTANCES_PLOT_PATH, top_n: int | None = None
+    ) -> Path:
+        """Save a bar chart of feature_importances() as a PNG; `top_n` keeps only the largest."""
+        return plot_feature_importances(
+            self.feature_importances(),
+            path,
+            title="Feature importance: DL pressure-rate model",
+            subtitle=(
+                f"Random forest feature importance (mean decrease in impurity) · "
+                f"{len(self.data)} DE/DT/NT with ≥{self.min_pass_rush_snaps} pass-rush snaps"
+            ),
+            labels=FEATURE_LABELS,
+            top_n=top_n,
+        )
+
     def predict(self, combine: pd.DataFrame) -> np.ndarray:
         """Pressure rates for rows with the COMBINE_FEATURES columns (NaN for skipped drills)."""
         return self._require_trained().predict(combine[COMBINE_FEATURES])
@@ -283,11 +322,14 @@ class DLinePressureRatePrediction:
         experiment_name: str = EXPERIMENT_NAME,
         registered_model_name: str | None = REGISTERED_MODEL_NAME,
         run_name: str | None = None,
+        plot_importances: bool = False,
+        plot_top_n: int | None = None,
     ) -> str:
         """Log the trained model and its results as one MLflow run; returns the run id.
 
         Pass the result of evaluate() as `scores` to log the nested-CV metrics too. With a
         `registered_model_name`, the model becomes a new version of that registered model.
+        With `plot_importances`, the feature-importance chart is logged under results/ too.
         """
         search = self._require_trained()
         X, _ = self._xy()
@@ -338,6 +380,9 @@ class DLinePressureRatePrediction:
             ).to_csv(tmp / "grid_search_results.csv", index=False)
             for name in ("training_data", "feature_importances", "grid_search_results"):
                 mlflow.log_artifact(tmp / f"{name}.csv", artifact_path="results")
+            if plot_importances:
+                plot = self.plot_feature_importances(tmp / "feature_importances.png", plot_top_n)
+                mlflow.log_artifact(plot, artifact_path="results")
 
             mlflow.sklearn.log_model(
                 search.best_estimator_,
@@ -379,6 +424,23 @@ def main() -> None:
         help=f"log the model to the run without registering a new {REGISTERED_MODEL_NAME} version",
     )
     parser.add_argument("--no-mlflow", action="store_true", help="don't log to MLflow")
+    parser.add_argument(
+        "--plot-importances",
+        type=Path,
+        nargs="?",
+        const=DEFAULT_IMPORTANCES_PLOT_PATH,
+        metavar="PATH",
+        help=(
+            "save a feature-importance bar chart as a PNG, and log it to MLflow "
+            f"(default path: {DEFAULT_IMPORTANCES_PLOT_PATH.relative_to(REPO_ROOT)})"
+        ),
+    )
+    parser.add_argument(
+        "--plot-top",
+        type=int,
+        metavar="N",
+        help="with --plot-importances, chart only the N most important features",
+    )
     args = parser.parse_args()
 
     model = DLinePressureRatePrediction(
@@ -405,6 +467,9 @@ def main() -> None:
     print("\nFeature importances:")
     print(model.feature_importances().round(3).to_string())
     print(f"\nSaved model to {model.save(args.output)}")
+    if args.plot_importances:
+        plot = model.plot_feature_importances(args.plot_importances, args.plot_top)
+        print(f"Saved feature-importance chart to {plot}")
 
     if not args.no_mlflow:
         run_id = model.log_to_mlflow(
@@ -412,6 +477,8 @@ def main() -> None:
             tracking_uri=args.tracking_uri,
             registered_model_name=None if args.no_register else REGISTERED_MODEL_NAME,
             run_name=args.run_name,
+            plot_importances=args.plot_importances is not None,
+            plot_top_n=args.plot_top,
         )
         print(f"Logged MLflow run {run_id} to {args.tracking_uri} (experiment {EXPERIMENT_NAME})")
 
